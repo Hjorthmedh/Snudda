@@ -576,11 +576,11 @@ class SnuddaLoad(object):
 
     @staticmethod
     def _row_eval_post_pre(row, num_neurons):
-        return row[1] * num_neurons + row[0]
+        return int(row[1]) * num_neurons + int(row[0])
 
     @staticmethod
     def _row_eval_post(row, num_neurons):
-        return row[1]
+        return int(row[1])
 
     ############################################################################
 
@@ -663,7 +663,7 @@ class SnuddaLoad(object):
             val_target = post_id
         else:
             row_eval = self._row_eval_post_pre
-            val_target = post_id * num_neurons + pre_id
+            val_target = int(post_id) * num_neurons + int(pre_id)
 
         idx_a1 = 0
         idx_a2 = num_rows - 1

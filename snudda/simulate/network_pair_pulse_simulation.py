@@ -304,7 +304,8 @@ class SnuddaNetworkPairPulseSimulation:
                                 holding_current_init_time=None,
                                 max_workers=None,
                                 inactivate_neuron=None,
-                                inactivate_neuron_channel=None):
+                                inactivate_neuron_channel=None,
+                                runner="mpirun"):
 
         if holding_current_init_time is not None:
             self.holding_current_init_time = holding_current_init_time
@@ -448,7 +449,7 @@ class SnuddaNetworkPairPulseSimulation:
         else:
             worker_str = ""
 
-        run_cmd = f"mpirun {worker_str} snudda simulate {self.network_path} --simulation_config {self.simulation_config_file}"
+        run_cmd = f"{runner} {worker_str} snudda simulate {self.network_path} --simulation_config {self.simulation_config_file}"
 
         if return_run_str:
             return run_cmd
@@ -862,6 +863,8 @@ class SnuddaNetworkPairPulseSimulation:
             
             model_mean = np.nanmean(amp) * plot_conversion
             model_std = np.nanstd(amp) * plot_conversion
+
+
             plt.errorbar(t_end - 2, model_mean, model_std, ecolor="blue",
                          marker="o", color="blue")
 
@@ -896,7 +899,10 @@ class SnuddaNetworkPairPulseSimulation:
 
         plt.pause(5)
 
-        return model_mean, model_std, trace_fig, hist_fig
+        model_mean_raw = np.nanmean(amp)
+        model_std_raw = np.nanstd(amp)
+
+        return model_mean_raw, model_std_raw, trace_fig, hist_fig
 
     ############################################################################
 
@@ -941,8 +947,11 @@ class SnuddaNetworkPairPulseSimulation:
             data_file = snudda_parse_path(os.path.join("$DATA", "synapses", "pair_pulse_experiment_data.json"),
                                           self.snudda_data)
 
-        with open(data_file, "r") as f:
-            exp_data = json.load(f)
+        if isinstance(data_file, dict):
+            exp_data = data_file
+        else:
+            with open(data_file, "r") as f:
+                exp_data = json.load(f)
 
         for exp_name, exp_info in exp_data.items():
             for pre_neuron in exp_info:
