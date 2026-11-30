@@ -550,7 +550,7 @@ class SnuddaPrune(object):
         else:
             self.num_projection_synapses = 0
 
-        self.num_synapses_total = np.sum(self.hist_file["num_hypervoxel_synapses"][()]) + self.num_projection_synapses
+        self.num_synapses_total = np.sum(self.hist_file["num_hypervoxel_synapses"][()], dtype=np.int64) + self.num_projection_synapses
         self.num_gap_junctions_total = np.sum(self.hist_file["num_hypervoxel_gap_junctions"][()])
 
         if config_file is None:
@@ -1632,7 +1632,7 @@ class SnuddaPrune(object):
             for h_id, n_syn, n_overflow in zip(self.hist_file["completed"][:n_hv],
                                                self.hist_file[h5_hyp_syn_n][:n_hv],
                                                self.hist_file["voxel_overflow_counter"][:n_hv]):
-                n_total += n_syn
+                n_total += int(n_syn)
 
                 if h_id not in hv_list:
                     # We only need a subset of the files
